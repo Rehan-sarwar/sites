@@ -23,20 +23,21 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     let categoriesResult: any = { nodes: [] };
 
     try {
-      const [pData, cData] = await Promise.all([
+      // Dono functions ko safe tarike se aik sath call karein
+      const [postsData, categoriesData] = await Promise.all([
         getPosts(postsPerPage, undefined, search || undefined, category || undefined).catch(err => {
           console.error("getPosts fail ho gaya:", err);
-          return { nodes: [], pageInfo: { hasNextPage: false, endCursor: "" } };
+          return { nodes: [], pageInfo: { hasNextPage: false, endCursor: "" } }; // Fallback data
         }),
         getCategories().catch(err => {
           console.error("getCategories fail ho gaya:", err);
-          return { nodes: [] };
+          return { nodes: [] }; // Fallback data
         })
       ]);
-      postsResult = pData;
-      categoriesResult = cData;
+      postsResult = postsData as any;
+      categoriesResult = categoriesData as any;
     } catch (innerError) {
-      console.error("Promise.all logic failed:", innerError);
+      console.error("Promise.all mein koi bara masla aya ha:", innerError);
     }
 
     posts = postsResult.nodes || [];
